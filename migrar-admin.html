@@ -1,0 +1,113 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Atualizar conta - Amigo Secreto em Família</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: Arial, sans-serif;
+      background: #faf7ff;
+      color: #43245f;
+      padding: 25px 15px;
+    }
+    .painel {
+      max-width: 430px;
+      margin: 40px auto;
+      padding: 28px;
+      background: white;
+      border-radius: 18px;
+      box-shadow: 0 5px 20px #46285a12;
+    }
+    h1 { font-size: 25px; margin-bottom: 12px; }
+    p { line-height: 1.5; color: #71627c; }
+    label { display: block; margin-top: 18px; font-weight: bold; }
+    input {
+      width: 100%;
+      padding: 14px;
+      margin-top: 8px;
+      border: 1px solid #d9cbe5;
+      border-radius: 10px;
+      font-size: 16px;
+    }
+    button {
+      width: 100%;
+      padding: 15px;
+      margin-top: 24px;
+      border: 0;
+      border-radius: 10px;
+      background: #7838b5;
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+    }
+    #mensagem { margin-top: 18px; }
+  </style>
+</head>
+<body>
+  <main class="painel">
+    <h1>Atualizar conta do administrador</h1>
+    <p>
+      Informe os dados da sua conta atual para habilitar
+      o acesso com telefone e senha.
+    </p>
+
+    <form id="formulario">
+      <label for="email">E-mail atual</label>
+      <input id="email" type="email" required autocomplete="username">
+
+      <label for="senha">Senha atual</label>
+      <input id="senha" type="password" required autocomplete="current-password">
+
+      <label for="telefone">Telefone com DDD</label>
+      <input id="telefone" type="tel" required inputmode="numeric" placeholder="Somente números">
+
+      <button id="botao" type="submit">Atualizar minha conta</button>
+    </form>
+
+    <p id="mensagem" role="status"></p>
+  </main>
+
+  <script>
+    const formulario = document.getElementById("formulario");
+    const mensagem = document.getElementById("mensagem");
+    const botao = document.getElementById("botao");
+
+    formulario.addEventListener("submit", async (evento) => {
+      evento.preventDefault();
+      mensagem.textContent = "";
+      botao.disabled = true;
+      botao.textContent = "Aguarde...";
+
+      try {
+        const resposta = await fetch("/api/migrate-admin", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            emailAtual: document.getElementById("email").value.trim(),
+            senha: document.getElementById("senha").value,
+            telefone: document.getElementById("telefone").value
+          })
+        });
+
+        const dados = await resposta.json();
+
+        if (!resposta.ok) {
+          throw new Error(dados.error || "Não foi possível atualizar a conta.");
+        }
+
+        mensagem.textContent = "Conta atualizada com sucesso! Agora você poderá entrar com telefone e senha.";
+        formulario.reset();
+
+      } catch (erro) {
+        mensagem.textContent = erro.message;
+      } finally {
+        botao.disabled = false;
+        botao.textContent = "Atualizar minha conta";
+      }
+    });
+  </script>
+</body>
+</html>
