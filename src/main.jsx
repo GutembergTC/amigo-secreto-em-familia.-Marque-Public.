@@ -1,5 +1,5 @@
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import {
   Gift, Users, Heart, PartyPopper, ArrowLeft, User,
@@ -16,6 +16,20 @@ function App() {
   const [mostrarSenha, setMostrarSenha] = useState(false);
   const [mensagem, setMensagem] = useState("");
   const [carregando, setCarregando] = useState(false);
+  const [recuperacao, setRecuperacao] = useState(false);
+const [novaSenha, setNovaSenha] = useState("");
+const [confirmarSenha, setConfirmarSenha] = useState("");
+useEffect(() => {
+  const {
+    data: { subscription }
+  } = supabase.auth.onAuthStateChange((evento) => {
+    if (evento === "PASSWORD_RECOVERY") {
+      setRecuperacao(true);
+    }
+  });
+
+  return () => subscription.unsubscribe();
+}, []);
 
   function abrirTela(novaTela) {
     setMensagem("");
@@ -108,6 +122,40 @@ function App() {
   }
 
   return (
+    async function salvarNovaSenha(e) {
+  e.preventDefault();
+  setMensagem("");
+
+  if (novaSenha.length < 6) {
+    setMensagem("A senha deve ter pelo menos 6 caracteres.");
+    return;
+  }
+
+  if (novaSenha !== confirmarSenha) {
+    setMensagem("As senhas não são iguais.");
+    return;
+  }
+
+  setCarregando(true);
+
+  try {
+    const { error } = await supabase.auth.updateUser({
+      password: novaSenha
+    });
+
+    if (error) throw error;
+
+    setMensagem("Senha alterada com sucesso! Agora você pode entrar.");
+    setRecuperacao(false);
+    setNovaSenha("");
+    setConfirmarSenha("");
+    setTela("login");
+  } catch (erro) {
+    setMensagem(erro.message || "Não foi possível alterar a senha.");
+  } finally {
+    setCarregando(false);
+  }
+    }
     <main className="pagina">
       <header className="topo">
         <div className="marca">
