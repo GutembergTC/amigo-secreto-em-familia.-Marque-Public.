@@ -156,7 +156,68 @@ useEffect(() => {
     setCarregando(false);
   }
     }
-    <main className="pagina">
+    return (
+  <main className="pagina">
+    {recuperacao && (
+      <section className="hero">
+        <div className="icone-principal">
+          <Lock size={40} />
+        </div>
+
+        <h1>Crie uma nova senha</h1>
+
+        <p className="descricao">
+          Digite sua nova senha e confirme para recuperar seu acesso.
+        </p>
+
+        <form
+          onSubmit={salvarNovaSenha}
+          style={{
+            maxWidth: 420,
+            margin: "30px auto 0",
+            display: "grid",
+            gap: 14,
+            textAlign: "left"
+          }}
+        >
+          <label>
+            Nova senha
+            <input
+              type="password"
+              value={novaSenha}
+              onChange={(e) => setNovaSenha(e.target.value)}
+              placeholder="Mínimo de 6 caracteres"
+            />
+          </label>
+
+          <label>
+            Confirmar nova senha
+            <input
+              type="password"
+              value={confirmarSenha}
+              onChange={(e) => setConfirmarSenha(e.target.value)}
+              placeholder="Digite a senha novamente"
+            />
+          </label>
+
+          {mensagem && (
+            <p style={{ color: "#7838b5", lineHeight: 1.5 }}>
+              {mensagem}
+            </p>
+          )}
+
+          <button
+            className="botao principal"
+            type="submit"
+            disabled={carregando}
+          >
+            {carregando ? "Salvando..." : "Salvar nova senha"}
+          </button>
+        </form>
+      </section>
+    )}
+    {!recuperacao && (
+  <>
       <header className="topo">
         <div className="marca">
           <Gift size={30} />
@@ -352,6 +413,8 @@ useEffect(() => {
       <footer>
         Feito com ❤️ para reunir famílias.
       </footer>
+          </>
+    )}
     </main>
   );
 }
