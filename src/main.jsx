@@ -120,8 +120,7 @@ useEffect(() => {
       setCarregando(false);
     }
   }
-
-  return (
+e
     async function salvarNovaSenha(e) {
   e.preventDefault();
   setMensagem("");
