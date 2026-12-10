@@ -13,7 +13,6 @@ import {
   Eye,
   EyeOff
 } from "lucide-react";
-
 import { supabase } from "./supabase";
 import "./style.css";
 
@@ -30,14 +29,12 @@ function App() {
   const [novaSenha, setNovaSenha] = useState("");
   const [confirmarSenha, setConfirmarSenha] = useState("");
 
-  // Detecta quando o usuário acessa a recuperação de senha
   useEffect(() => {
     const {
       data: { subscription }
     } = supabase.auth.onAuthStateChange((evento) => {
       if (evento === "PASSWORD_RECOVERY") {
         setRecuperacao(true);
-        setMensagem("");
       }
     });
 
@@ -52,7 +49,6 @@ function App() {
     setTela(novaTela);
   }
 
-  // Cadastro de participantes
   async function cadastrar(e) {
     e.preventDefault();
     setMensagem("");
@@ -93,14 +89,15 @@ function App() {
 
       setTela("login");
       setSenha("");
+
     } catch (erro) {
       setMensagem(erro.message || "Erro ao realizar cadastro.");
+
     } finally {
       setCarregando(false);
     }
   }
 
-  // Login dos participantes
   async function entrar(e) {
     e.preventDefault();
     setMensagem("");
@@ -142,16 +139,17 @@ function App() {
       }
 
       setMensagem("Acesso realizado com sucesso!");
+
     } catch (erro) {
       setMensagem(
         erro.message || "Não foi possível entrar."
       );
+
     } finally {
       setCarregando(false);
     }
   }
 
-  // Alteração da senha após recuperação
   async function salvarNovaSenha(e) {
     e.preventDefault();
     setMensagem("");
@@ -184,24 +182,24 @@ function App() {
       setRecuperacao(false);
       setNovaSenha("");
       setConfirmarSenha("");
-      setSenha("");
       setTela("login");
+
     } catch (erro) {
       setMensagem(
         erro.message || "Não foi possível alterar a senha."
       );
+
     } finally {
       setCarregando(false);
     }
   }
 
-  // Exibição da página
   return (
     <main className="pagina">
 
-      {/* TELA DE RECUPERAÇÃO DE SENHA */}
-      {recuperacao && (
+      {recuperacao ? (
         <section className="hero">
+
           <div className="icone-principal">
             <Lock size={40} />
           </div>
@@ -222,6 +220,7 @@ function App() {
               textAlign: "left"
             }}
           >
+
             <label>
               Nova senha
 
@@ -230,8 +229,6 @@ function App() {
                 value={novaSenha}
                 onChange={(e) => setNovaSenha(e.target.value)}
                 placeholder="Mínimo de 6 caracteres"
-                autoComplete="new-password"
-                required
               />
             </label>
 
@@ -241,20 +238,13 @@ function App() {
               <input
                 type="password"
                 value={confirmarSenha}
-                onChange={(e) =>
-                  setConfirmarSenha(e.target.value)
-                }
+                onChange={(e) => setConfirmarSenha(e.target.value)}
                 placeholder="Digite a senha novamente"
-                autoComplete="new-password"
-                required
               />
             </label>
 
             {mensagem && (
-              <p style={{
-                color: "#7838b5",
-                lineHeight: 1.5
-              }}>
+              <p style={{ color: "#7838b5", lineHeight: 1.5 }}>
                 {mensagem}
               </p>
             )}
@@ -268,12 +258,11 @@ function App() {
                 ? "Salvando..."
                 : "Salvar nova senha"}
             </button>
+
           </form>
         </section>
-      )}
 
-      {/* CONTEÚDO NORMAL DO SITE */}
-      {!recuperacao && (
+      ) : (
         <>
           <header className="topo">
             <div className="marca">
@@ -282,10 +271,10 @@ function App() {
             </div>
           </header>
 
-          {/* PÁGINA INICIAL */}
           {tela === "inicio" && (
             <>
               <section className="hero">
+
                 <div className="icone-principal">
                   <PartyPopper size={46} />
                 </div>
@@ -306,6 +295,7 @@ function App() {
                 </p>
 
                 <div className="acoes">
+
                   <button
                     className="botao principal"
                     onClick={() => abrirTela("cadastro")}
@@ -320,16 +310,17 @@ function App() {
                   >
                     Entrar na minha conta
                   </button>
+
                 </div>
               </section>
 
               <section className="recursos">
+
                 <div className="recurso">
                   <Users size={28} />
                   <h3>Família reunida</h3>
                   <p>
-                    Todos podem participar, inclusive crianças
-                    com seus responsáveis.
+                    Todos podem participar, inclusive crianças com seus responsáveis.
                   </p>
                 </div>
 
@@ -348,11 +339,11 @@ function App() {
                     Compartilhe a alegria de presentear quem você ama.
                   </p>
                 </div>
+
               </section>
             </>
           )}
 
-          {/* CADASTRO E LOGIN */}
           {(tela === "cadastro" || tela === "login") && (
             <section className="hero">
 
@@ -384,11 +375,7 @@ function App() {
               </p>
 
               <form
-                onSubmit={
-                  tela === "cadastro"
-                    ? cadastrar
-                    : entrar
-                }
+                onSubmit={tela === "cadastro" ? cadastrar : entrar}
                 style={{
                   maxWidth: 420,
                   margin: "30px auto 0",
@@ -410,7 +397,6 @@ function App() {
                         onChange={(e) => setNome(e.target.value)}
                         placeholder="Digite seu nome"
                         autoComplete="name"
-                        required
                       />
                     </div>
                   </label>
@@ -428,7 +414,6 @@ function App() {
                       placeholder="DDD + número"
                       inputMode="tel"
                       autoComplete="tel"
-                      required
                     />
                   </div>
                 </label>
@@ -449,29 +434,24 @@ function App() {
                           ? "new-password"
                           : "current-password"
                       }
-                      required
                     />
 
                     <button
                       type="button"
                       className="olho"
-                      onClick={() =>
-                        setMostrarSenha(!mostrarSenha)
-                      }
+                      onClick={() => setMostrarSenha(!mostrarSenha)}
                       aria-label="Mostrar ou ocultar senha"
                     >
                       {mostrarSenha
                         ? <EyeOff size={19} />
                         : <Eye size={19} />}
                     </button>
+
                   </div>
                 </label>
 
                 {mensagem && (
-                  <p style={{
-                    color: "#7838b5",
-                    lineHeight: 1.5
-                  }}>
+                  <p style={{ color: "#7838b5", lineHeight: 1.5 }}>
                     {mensagem}
                   </p>
                 )}
@@ -498,9 +478,7 @@ function App() {
                 <button
                   onClick={() =>
                     abrirTela(
-                      tela === "cadastro"
-                        ? "login"
-                        : "cadastro"
+                      tela === "cadastro" ? "login" : "cadastro"
                     )
                   }
                   style={{
